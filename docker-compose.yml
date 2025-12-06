@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: desafio
+      POSTGRES_USER: desafio
+      POSTGRES_PASSWORD: desafio
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  web:
+    build: .
+    command: sh -c "pip install -r requirements.txt && python manage.py migrate && python manage.py seed_demo && python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      BANCO_ENGINE: django.db.backends.postgresql
+      BANCO_NOME: desafio
+      BANCO_USUARIO: desafio
+      BANCO_SENHA: desafio
+      BANCO_HOST: db
+      BANCO_PORTA: 5432
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
